@@ -27,3 +27,19 @@ variable "log_level" {
   type    = string
   default = "INFO"
 }
+
+variable "db_name" {
+  type    = string
+  default = "disney_watchlist"
+}
+
+variable "db_user" {
+  type    = string
+  default = "disney"
+}
+
+variable "db_password" {
+  type      = string
+  default   = "disney"
+  sensitive = true
+}

@@ -22,20 +22,53 @@ resource "docker_network" "app" {
 }
 
 resource "docker_container" "app" {
-  count  = var.instance_count
-  name   = "tf-disney-watchlist-${count.index + 1}"
-  image  = docker_image.app.image_id
+  count       = var.instance_count
+  name        = "tf-disney-watchlist-${count.index + 1}"
+  image       = docker_image.app.image_id
   memory      = var.memory_mb
   memory_swap = var.memory_mb * 2
 
+  depends_on = [docker_container.postgres]
+
   env = [
-    "SPRING_APPLICATION_JSON=${jsonencode({ "logging.level.com.ralph.disney_watchlist" = var.log_level })}"
+    "SPRING_APPLICATION_JSON=${jsonencode({ "logging.level.com.ralph.disney_watchlist" = var.log_level })}",
+    "DB_HOST=tf-disney-postgres",
+    "DB_PORT=5432",
+    "DB_NAME=${var.db_name}",
+    "DB_USER=${var.db_user}",
+    "DB_PASSWORD=${var.db_password}",
   ]
 
   ports {
     internal = 8080
     external = var.base_port + count.index
   }
+
+  networks_advanced {
+    name = docker_network.app.name
+  }
+
+  labels {
+    label = "managed-by"
+    value = "terraform"
+  }
+}
+
+resource "docker_image" "postgres" {
+  name         = "postgres:16"
+  keep_locally = true
+}
+
+resource "docker_container" "postgres" {
+  name  = "tf-disney-postgres"
+  image = docker_image.postgres.image_id
+
+  env = [
+    "POSTGRES_DB=${var.db_name}",
+    "POSTGRES_USER=${var.db_user}",
+    "POSTGRES_PASSWORD=${var.db_password}",
+  ]
+
 
   networks_advanced {
     name = docker_network.app.name
