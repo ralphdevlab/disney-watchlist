@@ -30,14 +30,15 @@ resource "docker_container" "app" {
 
   depends_on = [docker_container.postgres]
 
-  env = [
-    "SPRING_APPLICATION_JSON=${jsonencode({ "logging.level.com.ralph.disney_watchlist" = var.log_level })}",
-    "DB_HOST=tf-disney-postgres",
-    "DB_PORT=5432",
-    "DB_NAME=${var.db_name}",
-    "DB_USER=${var.db_user}",
-    "DB_PASSWORD=${var.db_password}",
-  ]
+   env = [
+     "SPRING_APPLICATION_JSON=${jsonencode({ "logging.level.com.ralph.disney_watchlist" = var.log_level })}",
+     "DB_HOST=tf-disney-postgres",
+     "DB_PORT=5432",
+     "DB_NAME=${var.db_name}",
+     "DB_USER=${var.db_user}",
+     "DB_PASSWORD=${var.db_password}",
+     "APP_SEED_DATA=${count.index == 0 ? "true" : "false"}",
+   ]
 
   ports {
     internal = 8080

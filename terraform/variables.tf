@@ -5,7 +5,7 @@ variable "image_name" {
 
 variable "image_tag" {
   type    = string
-  default = "eb671346424cd618241b372d7ce7d635a8b404d0"
+  default = "b09aa77e176c79ac8c94d78dc91a4d05b13ef61d"
 }
 
 variable "instance_count" {

@@ -2,6 +2,7 @@ package com.ralph.disney_watchlist;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
@@ -17,12 +18,20 @@ public class DataLoader implements CommandLineRunner {
 
     private final MovieRepository movieRepository;
 
+    @Value("${app.seed-data:true}")
+    private boolean seedEnabled;
+
     public DataLoader(MovieRepository movieRepository) {
         this.movieRepository = movieRepository;
     }
 
     @Override
     public void run(String... args) throws Exception {
+        if (!seedEnabled) {
+            log.info("Seeding disabled on this instance, skipping.");
+            return;
+        }
+
         if (movieRepository.count() == 0) {
             log.debug("Database is empty, loading movies from movies.txt");
             ClassPathResource resource = new ClassPathResource("movies.txt");
